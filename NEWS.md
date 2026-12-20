@@ -1,19 +1,22 @@
-# tximeta 1.33.1
+# tximeta 1.32.1
 
-* `updateMetadata()` now returns `gene_id` (and other single-valued list
-  columns from TxDb-based matches) as a character vector rather than a
-  `CharacterList`. Previously `data.frame(tx=..., gene=mcols(se)$gene_id)`
-  silently expanded the list column, giving a wrong `tx2gene`. Output of
-  `tximeta()` is unchanged (`gene_id` in `rowRanges` remains a `CharacterList`).
-* Fix bug in `updateMetadata()` where the function failed with
+* Fix bug in `updateMetadata()` where `gene_id` from TxDb-based matches
+  (e.g. GENCODE) was returned as a `CharacterList`. It is now a character
+  vector. Previously, building a `tx2gene` with
+  `data.frame(tx=rownames(se), gene=mcols(se)$gene_id)` silently expanded
+  the list column, giving wrong gene-level results from `summarizeToGene()`.
+  Other single-valued list columns are also returned as atomic vectors.
+  Output of `tximeta()` is unchanged.
+* Fix bug in `updateMetadata()` where it failed with
   `object 'rowdata' not found` if the first index in `order` had no
   matching transcripts (e.g. an unrecognized annotated digest), even when
   `txpData` was provided. Unrecognized indices now print a single message.
-* Fix bug in `updateMetadata()` where a `txpData` (or registry data) with a
+* Fix bug in `updateMetadata()` where `txpData` (or registry data) with a
   single metadata column was silently dropped.
-* The error message when `metadata(se)$txomeInfo` is missing no longer
-  says `importData()` is unsupported, and explains how to summarize
-  `updateMetadata()` output to gene level with `tx2gene`.
+* The error message for a missing `metadata(se)$txomeInfo` no longer says
+  `importData()` is unsupported. It now explains how to summarize
+  `updateMetadata()` output to gene level with a `tx2gene` built from
+  `rowData(se)$gene_id` and `skipRanges=TRUE`.
 
 # tximeta 1.32.0
 
